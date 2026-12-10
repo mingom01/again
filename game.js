@@ -555,7 +555,7 @@
 
   // ---------- UI ----------
   const $ = id => document.getElementById(id);
-  const hud = { H: $('hH'), B: $('hB'), T: $('hT'), J: $('hJ'), F: $('hF') };
+  const hud = { H: $('hH'), B: $('hB') };
   const fmtT = s => { s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(ss).padStart(2, '0'); };
   (function buildProg() {
     const bar = $('progBar');
@@ -569,22 +569,21 @@
   })();
   let hudCache = '';
   function updHud() {
-    const h = heightM(), key = mode + pz + '|' + h + '|' + stats.best + '|' + Math.floor(stats.time) + '|' + stats.jumps + '|' + stats.falls;
+    const h = heightM(), key = mode + pz + '|' + h + '|' + stats.best;
     if (key === hudCache) return; hudCache = key;
-    hud.H.textContent = h + 'm'; hud.B.textContent = mode === 'practice' ? (pz + 1) + '. ' + world.zones[pz].name : stats.best + 'm';
+    hud.H.textContent = h + 'm'; hud.B.textContent = mode === 'practice' ? world.zones[pz].name : stats.best + 'm';
     $('hBl').textContent = mode === 'practice' ? '연습' : '최고';
-    hud.T.textContent = fmtT(stats.time); hud.J.textContent = stats.jumps; hud.F.textContent = stats.falls;
     $('progCur').style.bottom = Math.max(0, Math.min(100, h / TOTAL_M * 100)) + '%';
     $('progBest').style.bottom = Math.min(100, stats.best / TOTAL_M * 100) + '%';
     $('progCur').classList.toggle('hell', h < 0);
   }
   let bannerT = 0, toastT = 0;
-  function banner(Z, label) { $('bnN').textContent = Z.name; $('bnI').textContent = label || (Z.hell ? 'HELL' : 'ZONE ' + (Z.i + 1)); $('bnS').textContent = Z.sub; $('banner').classList.toggle('hell', !!Z.hell); $('banner').classList.add('on'); bannerT = 2.6; }
-  function toast(msg, big, col) { const e = $('toast'); e.textContent = msg; e.classList.toggle('big', !!big); e.style.color = col || ''; e.classList.add('on'); toastT = big ? 2.2 : 1.4; }
+  function banner(Z, label) { $('bnN').textContent = Z.name; $('bnI').textContent = label || (Z.hell ? '' : String(Z.i + 1).padStart(2, '0')); $('bnS').textContent = Z.sub; $('banner').classList.toggle('hell', !!Z.hell); $('banner').classList.add('on'); bannerT = 2.6; }
+  function toast(msg, big, col, sub) { const e = $('toast'); e.textContent = msg; if (sub) { const s = document.createElement('small'); s.textContent = sub; e.appendChild(s); } e.classList.toggle('big', !!big); e.style.color = col || ''; e.classList.add('on'); toastT = big ? 2.2 : 1.4; }
   const setMuteBtn = () => { $('bMute').classList.toggle('off', muted); };
   setMuteBtn();
   $('bMute').onclick = e => { e.stopPropagation(); muted = !muted; ls.set('again.mute', muted ? '1' : '0'); setMuteBtn(); if (!muted) sfx.zone(); };
-  $('bMenu').onclick = e => { e.stopPropagation(); if (mode === 'practice') openPause(); else openMenu(); };
+  $('bMenu').onclick = e => { e.stopPropagation(); if (!started && mode === 'main') return; openPause(); };
   const showScreen = id => { ['scMenu', 'scEnd', 'scPrac', 'scPause', 'scClear'].forEach(s => $(s).classList.toggle('on', s === id)); };
   function openMenu() { paused = true; aim = null; refreshMenu(); showScreen('scMenu'); }
   function refreshMenu() {
@@ -593,7 +592,7 @@
     $('bCont').style.display = canCont ? 'block' : 'none';
     $('bCont').textContent = (mode === 'main' && started) ? '계속하기' : '이어하기';
     const st = mode === 'main' && started ? stats : s && s.stats;
-    $('menuRec').textContent = st ? `최고 ${st.best}m · 점프 ${st.jumps} · 추락 ${st.falls}` : `목표 높이 ${TOTAL_M}m`;
+    $('menuRec').textContent = st ? `최고 ${st.best}m / ${TOTAL_M}m` : `정상까지 ${TOTAL_M}m`;
   }
   refreshMenu();
   $('bCont').onclick = () => {
@@ -649,13 +648,13 @@
     world.zones.forEach((Z, i) => {
       const btn = document.createElement('button');
       const locked = i > un;
-      btn.className = 'stage px' + (locked ? ' locked' : '');
+      btn.className = 'stage' + (locked ? ' locked' : '');
       btn.style.setProperty('--c', TH[Z.theme].s);
-      btn.innerHTML = `<span class="no">${i + 1}</span><span class="nm">${locked ? '???' : Z.name}</span><span class="pb">${locked ? '<i class="lock"></i>' : (pb[i] ? fmtT(pb[i]) : '-')}</span>`;
+      btn.innerHTML = `<span class="no">${i + 1}</span><span class="nm">${locked ? '······' : Z.name}</span><span class="pb">${locked ? '' : (pb[i] ? fmtT(pb[i]) : '')}</span>`;
       btn.onclick = () => { if (locked) { sfx.fizz(); btn.classList.add('shk'); setTimeout(() => btn.classList.remove('shk'), 300); return; } startPractice(i); };
       list.appendChild(btn);
     });
-    $('pracInfo').textContent = `${un + 1} / ${NZ} 스테이지 열림 · 본 게임에서 그 스테이지까지 올라가야 열려요 (연습 클리어로는 안 열려요)`;
+    $('pracInfo').textContent = `${un + 1} / ${NZ} 열림. 본 게임에서 올라간 곳까지만 열린다.`;
     showScreen('scPrac');
   }
   function startPractice(z) {
@@ -665,14 +664,25 @@
     P = S.newPlayer(world); P.x = pStart.x; P.y = pStart.y;
     t = 0; stats = freshStats(); stats.zoneSeen = 99;
     camY = clampCam(P.y - lh * 0.55); hudCache = ''; acc = 0;
-    showScreen(null); paused = false; banner(world.zones[z], '연습 ' + (z + 1));
+    showScreen(null); paused = false; banner(world.zones[z], '연습');
     $('hint').classList.remove('on');
   }
-  function openPause() { paused = true; aim = null; showScreen('scPause'); }
+  function openPause() {
+    paused = true; aim = null;
+    const pr = mode === 'practice';
+    $('sH').textContent = heightM() + 'm'; $('sB').textContent = pr ? '-' : stats.best + 'm';
+    $('sT').textContent = fmtT(stats.time); $('sJ').textContent = stats.jumps; $('sF').textContent = stats.falls;
+    $('sM').textContent = (stats.maxFall || 0) + 'm'; $('sX').textContent = (stats.hells || 0) + '번';
+    $('sHellRow').style.display = pr ? 'none' : '';
+    $('bPRetry').style.display = $('bPList').style.display = pr ? '' : 'none';
+    $('bPSound').textContent = muted ? '소리 꺼짐' : '소리 켜짐';
+    showScreen('scPause');
+  }
+  $('bPSound').onclick = e => { $('bMute').onclick(e); $('bPSound').textContent = muted ? '소리 꺼짐' : '소리 켜짐'; };
   $('bPResume').onclick = () => { showScreen(null); paused = false; acc = 0; };
   $('bPRetry').onclick = () => startPractice(pz);
   $('bPList').onclick = () => openPracList();
-  $('bPMain').onclick = () => { mode = 'main'; started = false; resetWorldState(); P = S.newPlayer(world); stats = freshStats(); openMenu(); };
+  $('bPMain').onclick = () => { if (mode === 'main') { openMenu(); return; } mode = 'main'; started = false; resetWorldState(); P = S.newPlayer(world); stats = freshStats(); openMenu(); };
   $('bCRetry').onclick = () => startPractice(pz);
   $('bCNext').onclick = () => startPractice(Math.min(NZ - 1, pz + 1));
   $('bCList').onclick = () => openPracList();
@@ -682,7 +692,7 @@
     const isBest = !prev || stats.time < prev;
     if (isBest) { pb[pz] = Math.round(stats.time * 10) / 10; ls.set(PBEST, JSON.stringify(pb)); }
     $('cTitle').textContent = (pz + 1) + '. ' + world.zones[pz].name;
-    $('cT').textContent = fmtT(stats.time) + (isBest ? ' ★' : ''); $('cJ').textContent = stats.jumps; $('cF').textContent = stats.falls;
+    $('cT').textContent = fmtT(stats.time) + (isBest ? '  최고 기록' : ''); $('cJ').textContent = stats.jumps; $('cF').textContent = stats.falls;
     $('bCNext').style.display = pz < NZ - 1 && pz + 1 <= getUnlock() ? 'block' : 'none';
     showScreen('scClear');
   }
@@ -745,7 +755,7 @@
   }
 
   // ---------- 지옥 ----------
-  // 떨어지는 중에 착지 지점을 미리 계산 → 맨 아래 바닥에 떨어질 것 같고 (직전 추락 + 이번 추락) 50m 이상이면
+  // 떨어지는 중에 착지 지점을 미리 계산 → 맨 아래 바닥에 떨어질 것 같고 한 번에, 또는 (직전 추락 + 이번 추락) 40m 이상이면
   // 도착하기 전에 바닥을 부숴서 그대로 지옥까지 떨어지게 한다
   let pendingHole = null, predDirty = false, wallFix = [];
   const predEv = [];
@@ -762,13 +772,14 @@
     return out;
   }
   function checkHellAhead() {
-    if (mode !== 'main' || hellOpen || !chain.on || P.y > world.floorBottom) return;
+    if (mode !== 'main' || hellOpen || P.y > world.floorBottom) return;
     const Q = predictLanding();
     if (!Q || Math.round(Q.y + PS) !== FLOOR_TOP) return;
     const fallM = Math.round((Q.y - Q.launchY) / T);
-    if (fallM < 4 || chain.last + fallM < 50) return;
+    const sum = (chain.on ? chain.last : 0) + fallM;
+    if (fallM < 4 || sum < 40) return;
     const c0 = Math.floor(Q.x / T), c1 = Math.floor((Q.x + PS - 0.01) / T);
-    pendingHole = { range: S.holeRange(world, c0, c1), sum: chain.last + fallM };
+    pendingHole = { range: S.holeRange(world, c0, c1), sum };
   }
   function openHole([a, b], sum) {
     let n = 0;
@@ -779,7 +790,7 @@
     wallFix = []; if (a === l) wallFix.push(a); if (b === r) wallFix.push(b);
     hellOpen = true; chain.on = false; stats.hells++;
     sfx.crunch(n); sfx.rumble(); shake = 6;
-    toast('바닥이 무너진다!!' + (sum ? '  (연속 ' + sum + 'm)' : ''), true, '#ff7a3c');
+    toast('바닥이 무너진다', true, '#ff8a3c', sum ? '-' + sum + 'm' : '');
   }
   // ---------- 지옥 엘리베이터: 구멍 아래 금빛 기둥에 뛰어들면 바닥 위까지 자동으로 올려준다 ----------
   function liftRange() {
@@ -801,7 +812,7 @@
       const H = liftHole(), left = H[0] - 1 >= l && world.grid[world.floorRow * world.cols + H[0] - 1];
       const tx = left ? (H[0] - 1) * T + (T - PS) / 2 : (H[1] + 1) * T + (T - PS) / 2;
       lift = { cx: (H[0] + H[1] + 1) / 2 * T - PS / 2, tx, v: 120, phase: -1, hy: P.y - 6 };
-      aim = null; sfx.pad(); toast('위로 올라간다!', false, '#ffd34e');
+      aim = null; sfx.pad(); toast('끌어올린다', false);
     }
   }
   function liftStep() {
@@ -862,13 +873,12 @@
         const fallM = Math.round(e.fall / T);
         if (fallM >= 4) {
           stats.falls++; stats.maxFall = Math.max(stats.maxFall, fallM);
-          const big = fallM >= 25;
-          // 두 번 연속 추락 합 50m 이상 → 지옥
-          const sum = chain.on ? chain.last + fallM : 0;
+          const big = fallM >= 40;
+          const sum = chain.on ? chain.last + fallM : fallM;
           if (e.y > FLOOR_TOP) { // 지옥까지 떨어짐
-            toast('으아아악! -' + fallM + 'm', true, '#ff5a3c'); sfx.fall(fallM); shake = 7; chain.on = false;
+            toast('-' + fallM + 'm', true); sfx.fall(fallM); shake = 7; chain.on = false;
           } else {
-            toast((big ? '으아아악! ' : '추락! ') + '-' + fallM + 'm' + (chain.on && mode === 'main' && !hellOpen ? '  (연속 ' + sum + 'm)' : ''), big);
+            if (fallM >= 30) toast('-' + fallM + 'm', big, '', chain.on && mode === 'main' && !hellOpen && sum > fallM ? '연달아 -' + sum + 'm' : '');
             sfx.fall(fallM); shake = Math.max(shake, big ? 6 : 3);
             chain = { last: fallM, on: true };
           }
@@ -928,15 +938,15 @@
     const z = zoneIdx(P.y);
     if (mode === 'main') {
       if (z > stats.zoneSeen) { stats.zoneSeen = z; setUnlock(z); banner(world.zones[z]); sfx.zone(); }
-      if (z < 0 && !inHellShown && P.grounded) { inHellShown = true; banner(world.hell); toast('지옥에 떨어졌다... 맨 위 받침까지 올라가라!', true, '#ff5a3c'); }
+      if (z < 0 && !inHellShown && P.grounded) { inHellShown = true; banner(world.hell); toast('지옥', true, '', '맨 위 받침까지 올라가면 끌어올려 준다'); }
       // 지옥 닫기: 바닥 위로 올라오면
       if (hellOpen && !lift && P.grounded && P.y + PS <= FLOOR_TOP + 0.5) {
         const left = restoreAll(false);
-        if (!left) { hellOpen = false; inHellShown = false; chain.on = false; sfx.place(); sfx.hellDoor(); toast('지옥문이 닫혔다', false, '#ffd34e'); shake = 3; }
+        if (!left) { hellOpen = false; inHellShown = false; chain.on = false; sfx.place(); sfx.hellDoor(); toast('바닥이 닫혔다', false); shake = 3; }
       }
     } else if (mode === 'practice' && !P.won) {
       if (pz < NZ - 1 && P.grounded && z >= pz + 1 && P.y < world.zones[pz].y0) { practiceClear(); return; }
-      if (pRespawn < 0 && P.grounded && P.y > pStart.y + T * 1.5) { pRespawn = 0.7; toast('다시!', false, '#ff7a3c'); }
+      if (pRespawn < 0 && P.grounded && P.y > pStart.y + T * 1.5) { pRespawn = 0.7; toast('다시', false); }
       if (pRespawn > 0) { pRespawn -= DT; if (pRespawn <= 0) { pRespawn = -1; P = S.newPlayer(world); P.x = pStart.x; P.y = pStart.y; } }
     }
     if (P.grounded && !wasG) save();
@@ -1490,7 +1500,7 @@
     newGame(); showScreen(null); ls.del(SAVE);
     if (TEST.r > 0) { P.x = TEST.c * T + (T - PS) / 2; P.y = (TEST.r + 1) * T - PS; P.grounded = false; P.launchY = P.y; P.peakY = P.y; camY = clampCam(P.y - lh * 0.55); }
     $('hint').classList.remove('on');
-    toast('테스트 플레이 (저장 안 됨) — 에디터에서 고치고 새로고침', true, '#7fc8ff');
+    toast('테스트 플레이', false, '#7fc8ff', '저장 안 됨 · 에디터에서 고치고 새로고침');
     document.title = '테스트 — again';
   }
   requestAnimationFrame(frame);
