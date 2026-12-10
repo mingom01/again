@@ -43,7 +43,7 @@
   #banner.on { opacity: 1; }
   #banner .i { display: inline; font-size: 12px; color: var(--dim); margin-right: 8px; }
   #banner .n { display: inline; font-family: 'Galmuri14', 'Galmuri11', monospace; font-size: 20px; }
-  #banner .s { font-size: 11px; color: var(--dim); margin-top: 6px; }
+  #banner .s { display: none; }
   #banner .line { display: none; }
   #banner.hell .n { color: var(--red); }
 
@@ -51,7 +51,7 @@
   #toast { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); pointer-events: none; font-family: 'Galmuri14', 'Galmuri11', monospace; font-size: 22px; color: var(--paper); opacity: 0; transition: opacity .4s; white-space: nowrap; z-index: 2; }
   #toast.big { font-size: 30px; color: var(--red); }
   #toast.on { opacity: 1; }
-  #toast small { display: block; text-align: center; font-family: 'Galmuri11', monospace; font-size: 11px; color: var(--dim); margin-top: 6px; }
+  #toast small { display: none !important; display: block; text-align: center; font-family: 'Galmuri11', monospace; font-size: 11px; color: var(--dim); margin-top: 6px; }
 
   /* 화면 */
   .screen { position: fixed; inset: 0; display: none; z-index: 5; background: linear-gradient(90deg, rgba(11,11,18,.92) 0, rgba(11,11,18,.75) 360px, rgba(11,11,18,.15) 100%); }
@@ -90,7 +90,7 @@
   @keyframes shk { 0% { transform: translateX(-3px) } 50% { transform: translateX(3px) } 100% { transform: none } }
 
   body:has(.screen.on) #hud, body:has(.screen.on) #prog, body:has(.screen.on) #banner, body:has(.screen.on) #bMenu { opacity: 0; pointer-events: none; }
-  #hint { position: fixed; left: 0; right: 0; bottom: 16%; text-align: center; pointer-events: none; font-size: 13px; opacity: 0; transition: opacity .5s; z-index: 2; }
+  #hint { display: none !important; position: fixed; left: 0; right: 0; bottom: 16%; text-align: center; pointer-events: none; font-size: 13px; opacity: 0; transition: opacity .5s; z-index: 2; }
   #hint.on { opacity: .9; }
   @media (max-width: 420px) { #hH { font-size: 22px; } .ttl.logo { font-size: 44px; } .screen { background: rgba(11,11,18,.86); } }
 </style>
@@ -105,7 +105,7 @@
 <div id="prog"><div id="progBar"></div><div id="progTop"></div><div id="progBest"></div><div id="progCur"></div></div>
 <div id="banner" class="sh"><div class="i" id="bnI"></div><div class="n" id="bnN"></div><div class="line"></div><div class="s" id="bnS"></div></div>
 <div id="toast" class="sh"></div>
-<div id="hint" class="sh">누른 채로 반대쪽으로 당겼다가 놓기</div>
+<div id="hint"></div>
 
 <div class="screen on" id="scMenu">
   <div class="col">
@@ -114,11 +114,6 @@
     <button class="btn main" id="bCont">이어하기</button>
     <button class="btn" id="bNew">새로 시작</button>
     <button class="btn" id="bPrac">연습</button>
-  </div>
-  <div class="foot">
-    누른 채로 <b>가고 싶은 반대쪽</b>으로 당겼다 놓기. 많이 당길수록 멀리 간다.<br>
-    서 있을 때만 쏠 수 있다. 벽과 천장에는 튕긴다.<br>
-    한 번에, 또는 연달아 <b>40m</b> 넘게 떨어져 맨 아래에 닿으면 바닥이 무너진다.
   </div>
 </div>
 
@@ -145,7 +140,7 @@
 <div class="screen" id="scEnd">
   <div class="col">
     <div class="ttl logo sh" style="font-size:40px">정상</div>
-    <div class="rec">끝까지 올라왔다.</div>
+    <div class="rec"></div>
     <div class="stats">
       <div>시간<span id="eT"></span></div>
       <div>점프<span id="eJ"></span></div>
@@ -169,7 +164,7 @@
 <div class="screen" id="scClear">
   <div class="col">
     <div class="ttl sh" id="cTitle"></div>
-    <div class="note">통과.</div>
+    
     <div class="stats">
       <div>시간<span id="cT"></span></div>
       <div>점프<span id="cJ"></span></div>

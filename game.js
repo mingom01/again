@@ -447,11 +447,13 @@
     const key = col + R; if (glowCache[key]) return glowCache[key];
     const c = document.createElement('canvas'); c.width = c.height = R * 2;
     const g = c.getContext('2d'), [r, gg, bb] = hex(col);
-    const gr = g.createRadialGradient(R, R, 0, R, R, R);
-    gr.addColorStop(0, `rgba(${r},${gg},${bb},0.55)`); gr.addColorStop(0.35, `rgba(${r},${gg},${bb},0.18)`); gr.addColorStop(1, `rgba(${r},${gg},${bb},0)`);
-    g.fillStyle = gr; g.fillRect(0, 0, R * 2, R * 2);
-    const id = g.getImageData(0, 0, R * 2, R * 2), d = id.data;
-    for (let i = 3; i < d.length; i += 4) d[i] = Math.round(d[i] / 18) * 18;
+    const id = g.createImageData(R * 2, R * 2), d = id.data, r0 = Math.round(R * 0.5);
+    for (let y = 0; y < R * 2; y++) for (let x = 0; x < R * 2; x++) {
+      const q = Math.max(Math.abs(x - R + 0.5), Math.abs(y - R + 0.5)) * 0.35 + Math.hypot(x - R + 0.5, y - R + 0.5) * 0.65; // 살짝 각진 원
+      const a = q < r0 ? 64 : q < R * 0.8 && (x + y) % 2 === 0 ? 40 : 0;
+      if (!a) continue;
+      const i = (y * R * 2 + x) * 4; d[i] = r; d[i + 1] = gg; d[i + 2] = bb; d[i + 3] = a;
+    }
     g.putImageData(id, 0, 0);
     return (glowCache[key] = c);
   }
@@ -654,7 +656,7 @@
       btn.onclick = () => { if (locked) { sfx.fizz(); btn.classList.add('shk'); setTimeout(() => btn.classList.remove('shk'), 300); return; } startPractice(i); };
       list.appendChild(btn);
     });
-    $('pracInfo').textContent = `${un + 1} / ${NZ} 열림. 본 게임에서 올라간 곳까지만 열린다.`;
+    $('pracInfo').textContent = '';
     showScreen('scPrac');
   }
   function startPractice(z) {
@@ -790,7 +792,7 @@
     wallFix = []; if (a === l) wallFix.push(a); if (b === r) wallFix.push(b);
     hellOpen = true; chain.on = false; stats.hells++;
     sfx.crunch(n); sfx.rumble(); shake = 6;
-    toast('바닥이 무너진다', true, '#ff8a3c', sum ? '-' + sum + 'm' : '');
+    toast('-' + sum + 'm', true);
   }
   // ---------- 지옥 엘리베이터: 구멍 아래 금빛 기둥에 뛰어들면 바닥 위까지 자동으로 올려준다 ----------
   function liftRange() {
@@ -812,7 +814,7 @@
       const H = liftHole(), left = H[0] - 1 >= l && world.grid[world.floorRow * world.cols + H[0] - 1];
       const tx = left ? (H[0] - 1) * T + (T - PS) / 2 : (H[1] + 1) * T + (T - PS) / 2;
       lift = { cx: (H[0] + H[1] + 1) / 2 * T - PS / 2, tx, v: 120, phase: -1, hy: P.y - 6 };
-      aim = null; sfx.pad(); toast('끌어올린다', false);
+      aim = null; sfx.pad(); 
     }
   }
   function liftStep() {
@@ -938,15 +940,15 @@
     const z = zoneIdx(P.y);
     if (mode === 'main') {
       if (z > stats.zoneSeen) { stats.zoneSeen = z; setUnlock(z); banner(world.zones[z]); sfx.zone(); }
-      if (z < 0 && !inHellShown && P.grounded) { inHellShown = true; banner(world.hell); toast('지옥', true, '', '맨 위 받침까지 올라가면 끌어올려 준다'); }
+      if (z < 0 && !inHellShown && P.grounded) { inHellShown = true; banner(world.hell); }
       // 지옥 닫기: 바닥 위로 올라오면
       if (hellOpen && !lift && P.grounded && P.y + PS <= FLOOR_TOP + 0.5) {
         const left = restoreAll(false);
-        if (!left) { hellOpen = false; inHellShown = false; chain.on = false; sfx.place(); sfx.hellDoor(); toast('바닥이 닫혔다', false); shake = 3; }
+        if (!left) { hellOpen = false; inHellShown = false; chain.on = false; sfx.place(); sfx.hellDoor(); shake = 3; }
       }
     } else if (mode === 'practice' && !P.won) {
       if (pz < NZ - 1 && P.grounded && z >= pz + 1 && P.y < world.zones[pz].y0) { practiceClear(); return; }
-      if (pRespawn < 0 && P.grounded && P.y > pStart.y + T * 1.5) { pRespawn = 0.7; toast('다시', false); }
+      if (pRespawn < 0 && P.grounded && P.y > pStart.y + T * 1.5) { pRespawn = 0.7; }
       if (pRespawn > 0) { pRespawn -= DT; if (pRespawn <= 0) { pRespawn = -1; P = S.newPlayer(world); P.x = pStart.x; P.y = pStart.y; } }
     }
     if (P.grounded && !wasG) save();
@@ -981,9 +983,7 @@
   function disc(x, y, R, col) { b.fillStyle = col; b.beginPath(); b.arc(Math.round(x), Math.round(y), R, 0, Math.PI * 2); b.fill(); }
   function drawSun(x, y, R, c1, c2, now) {
     b.globalCompositeOperation = 'lighter';
-    b.globalAlpha = 0.9; b.drawImage(glowSprite(c1, Math.round(R * 3)), Math.round(x - R * 3), Math.round(y - R * 3));
-    b.globalAlpha = 0.5; b.fillStyle = c1;
-    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + now * 0.15, L2 = R * (1.5 + 0.35 * Math.sin(now * 2 + i)); for (let k = R; k < L2; k += 2) b.fillRect(Math.round(x + Math.cos(a) * k), Math.round(y + Math.sin(a) * k), 2, 2); }
+    b.globalAlpha = 0.9; b.drawImage(glowSprite(c1, Math.round(R * 2)), Math.round(x - R * 2), Math.round(y - R * 2));
     b.globalAlpha = 1; b.globalCompositeOperation = 'source-over';
     disc(x, y, R, c1); disc(x - R * 0.15, y - R * 0.15, R * 0.75, c2);
     b.fillStyle = 'rgba(255,255,255,0.7)'; b.fillRect(Math.round(x - R * 0.4), Math.round(y - R * 0.45), Math.max(2, Math.round(R * 0.25)), 2);
@@ -1185,7 +1185,7 @@
         for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2 + now * 0.4; b.fillRect(Math.round(x + Math.cos(a) * rr), Math.round(y + Math.sin(a) * rr), 1, 1); }
       }
       b.globalCompositeOperation = 'lighter'; b.globalAlpha = 0.5;
-      b.drawImage(glowSprite('#b48cff', 22), x - 22, y - 22);
+      b.drawImage(glowSprite('#b48cff', 14), x - 14, y - 14);
       b.globalAlpha = 1; b.globalCompositeOperation = 'source-over';
       disc(x, y, 6, '#4a2a8a'); disc(x - 1, y - 1, 4, '#8a5ae0'); b.fillStyle = '#e0d0ff'; b.fillRect(x - 3, y - 3, 2, 1);
       b.strokeStyle = 'rgba(220,200,255,0.8)'; b.lineWidth = 1; b.beginPath(); b.ellipse(x, y, 10, 3, now * 0.6, 0, Math.PI * 2); b.stroke();
@@ -1202,7 +1202,7 @@
       }
       const comet = st.kind === 'comet', col = comet ? '#bfeaff' : '#ffd34e';
       b.globalCompositeOperation = 'lighter'; b.globalAlpha = 0.75;
-      b.drawImage(glowSprite(col, 18), Math.round(x - 18), Math.round(y - 18));
+      b.drawImage(glowSprite(col, 11), Math.round(x - 11), Math.round(y - 11));
       b.globalAlpha = 1; b.globalCompositeOperation = 'source-over';
       const R = 4 + (Math.sin(now * 6 + st.cy) > 0.6 ? 1 : 0), rx = Math.round(x), ry = Math.round(y);
       b.fillStyle = col; b.fillRect(rx - 2, ry - 2, 5, 5); b.fillRect(rx - R - 1, ry, R * 2 + 3, 1); b.fillRect(rx, ry - R - 1, 1, R * 2 + 3);
@@ -1228,8 +1228,8 @@
     const x = g.x + ox, y = g.y - sy;
     if (y < -60 || y > lh + 40) return;
     b.globalCompositeOperation = 'lighter';
-    b.globalAlpha = 0.6 + Math.sin(now * 3) * 0.15;
-    b.drawImage(glowSprite('#ffd34e', 40), x + 8 - 40, y - 4 - 40);
+    b.globalAlpha = 0.7;
+    b.drawImage(glowSprite('#ffd34e', 24), x + 8 - 24, y - 4 - 24);
     b.globalAlpha = 1; b.globalCompositeOperation = 'source-over';
     b.fillStyle = '#3e3a35'; b.fillRect(x + 3, y - 18, 2, 34);
     b.fillStyle = '#ffd34e'; b.fillRect(x + 2, y - 21, 4, 3);
@@ -1247,7 +1247,8 @@
       const y = l.y - sy; if (y < -60 || y > lh + 60) continue;
       const fl = l.kind === 'torch' ? 0.75 + 0.25 * Math.sin(now * 13 + l.ph) * Math.sin(now * 7.3 + l.ph * 2) : 0.8 + 0.2 * Math.sin(now * 2 + l.ph);
       b.globalAlpha = fl * (l.kind === 'star' ? 0.5 : 1);
-      b.drawImage(glowSprite(l.col, l.kind === 'star' ? 20 : 36), l.x + ox - (l.kind === 'star' ? 20 : 36), y - (l.kind === 'star' ? 20 : 36));
+      const LR = l.kind === 'star' ? 10 : 22; b.globalAlpha = Math.round(b.globalAlpha * 3) / 3;
+      if (l.kind === 'torch') { b.globalAlpha *= 0.5; b.drawImage(glowSprite(l.col, LR), Math.round(l.x + ox - LR), Math.round(y - LR)); }
     }
     b.globalAlpha = 1; b.globalCompositeOperation = 'source-over';
     for (const l of lamps) {
@@ -1347,12 +1348,10 @@
     // 환경 파티클
     const rndX = () => (il + Math.random() * (ir - il + 1)) * T;
     const deco = TH[camTh].deco;
-    if ((deco === 'ice' || deco === 'cloud' || deco === 'strato') && Math.random() < dtR * 14) parts.push({ x: rndX(), y: sy - 4, vx: (Math.random() - 0.5) * 12, vy: 16 + Math.random() * 14, life: 7, max: 7, col: 'rgba(240,248,255,0.85)', g: 0, sz: 1 });
-    if ((deco === 'spike' || deco === 'hell') && Math.random() < dtR * (deco === 'hell' ? 16 : 6)) parts.push({ x: rndX(), y: sy + lh + 2, vx: (Math.random() - 0.5) * 8, vy: -14 - Math.random() * 20, life: 6, max: 6, col: deco === 'hell' ? (Math.random() < 0.5 ? '#ff5a1a' : '#ffb040') : '#ff7a3c', g: 0, sz: 1 });
-    if ((deco === 'cave' || deco === 'forest' || deco === 'spring' || deco === 'space') && Math.random() < dtR * 5) parts.push({ x: rndX(), y: sy + Math.random() * lh, vx: (Math.random() - 0.5) * 6, vy: -3 - Math.random() * 4, life: 3, max: 3, col: deco === 'cave' ? '#5cf2c8' : deco === 'spring' ? '#ff86d6' : deco === 'space' ? '#c9a2ff' : '#fff2b0', g: 0, sz: 1, blink: true });
-    if ((deco === 'stars' || deco === 'comet' || deco === 'binary' || deco === 'alien') && Math.random() < dtR * 6) parts.push({ x: rndX(), y: sy + Math.random() * lh, vx: 0, vy: 0, life: 1.6, max: 1.6, col: deco === 'alien' ? '#fff0b0' : '#ffffff', g: 0, sz: 1, blink: true });
-    if ((deco === 'nebula' || deco === 'core') && Math.random() < dtR * 10) parts.push({ x: rndX(), y: sy + Math.random() * lh, vx: (Math.random() - 0.5) * 10, vy: -4 - Math.random() * 6, life: 4, max: 4, col: deco === 'core' ? '#c0f0ff' : (Math.random() < 0.5 ? '#ff9ae0' : '#c08aff'), g: 0, sz: 1, blink: true });
-    if ((deco === 'mantle' || deco === 'outercore') && Math.random() < dtR * 12) parts.push({ x: rndX(), y: sy + lh + 2, vx: (Math.random() - 0.5) * 8, vy: -18 - Math.random() * 22, life: 6, max: 6, col: deco === 'mantle' ? (Math.random() < 0.5 ? '#ff5a1a' : '#ffb040') : '#fff0a0', g: 0, sz: 1 });
+    if ((deco === 'ice' || deco === 'cloud' || deco === 'strato') && Math.random() < dtR * 6) parts.push({ x: rndX(), y: sy - 4, vx: (Math.random() - 0.5) * 12, vy: 16 + Math.random() * 14, life: 7, max: 7, col: 'rgba(240,248,255,0.85)', g: 0, sz: 1 });
+    if ((deco === 'spike' || deco === 'hell') && Math.random() < dtR * (deco === 'hell' ? 8 : 3)) parts.push({ x: rndX(), y: sy + lh + 2, vx: (Math.random() - 0.5) * 8, vy: -14 - Math.random() * 20, life: 6, max: 6, col: deco === 'hell' ? (Math.random() < 0.5 ? '#ff5a1a' : '#ffb040') : '#ff7a3c', g: 0, sz: 1 });
+    if ((deco === 'nebula' || deco === 'core') && Math.random() < dtR * 3) parts.push({ x: rndX(), y: sy + Math.random() * lh, vx: (Math.random() - 0.5) * 10, vy: -4 - Math.random() * 6, life: 4, max: 4, col: deco === 'core' ? '#c0f0ff' : (Math.random() < 0.5 ? '#ff9ae0' : '#c08aff'), g: 0, sz: 1 });
+    if ((deco === 'mantle' || deco === 'outercore') && Math.random() < dtR * 5) parts.push({ x: rndX(), y: sy + lh + 2, vx: (Math.random() - 0.5) * 8, vy: -18 - Math.random() * 22, life: 6, max: 6, col: deco === 'mantle' ? (Math.random() < 0.5 ? '#ff5a1a' : '#ffb040') : '#fff0a0', g: 0, sz: 1 });
     if (deco === 'crust' || deco === 'crust2') { if (Math.random() < dtR * 3) parts.push({ x: rndX(), y: sy - 2, vx: 0, vy: 0, life: 2, max: 2, col: 'rgba(200,170,130,0.7)', g: 300, sz: 1 }); }
     if (deco === 'cave' && Math.random() < dtR * 2) parts.push({ x: rndX(), y: sy - 2, vx: 0, vy: 0, life: 2, max: 2, col: 'rgba(150,200,255,0.7)', g: 500, sz: 1 }); // 물방울
     for (const p of world.plats) drawPlat(p, sy, now);
@@ -1385,8 +1384,8 @@
     } else fx.hold = 0;
     drawLiftBeam(b, ox, sy, now);
     // 플레이어 빛
-    b.globalCompositeOperation = 'lighter'; b.globalAlpha = lift ? 0.8 : 0.35;
-    b.drawImage(glowSprite(lift ? '#ffd34e' : '#dfe8ff', lift ? 40 : 26), Math.round(P.x + PS / 2 + ox - (lift ? 40 : 26)), Math.round(P.y + PS / 2 - sy - (lift ? 40 : 26)));
+    b.globalCompositeOperation = 'lighter'; b.globalAlpha = lift ? 0.8 : 0;
+    if (lift) b.drawImage(glowSprite('#ffd34e', 30), Math.round(P.x + PS / 2 + ox - 30), Math.round(P.y + PS / 2 - sy - 30));
     b.globalAlpha = 1; b.globalCompositeOperation = 'source-over';
     for (let i = trail.length - 1; i >= 0; i--) {
       const tr = trail[i]; tr.life -= dtR; if (tr.life <= 0) { trail.splice(i, 1); continue; }
