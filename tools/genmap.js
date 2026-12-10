@@ -12,7 +12,7 @@ const pick = a => a[Math.floor(rnd() * a.length)];
 // 검증기(solve)가 못 넘는 발판은 순하게(얼음·가시·바람 제거). 난수 소비는 그대로라 나머지 맵은 안 바뀜
 const TAME = new Set(((process.env.TAME !== undefined ? process.env.TAME : (fs.existsSync(path.join(__dirname, 'tame.json')) ? require('./tame.json').join(',') : '')) || '').split(',').filter(Boolean).map(Number));
 
-const FW = 38, ZROWS = 30;
+const FW = 62, ZROWS = 30;
 const ZONES = [
   { name: '지하 동굴', sub: '저 위에 빛이 있다', theme: 0, w: 18, lw: [4, 5], d: [5, 9] },
   { name: '가시 굴', sub: '닿으면 튕겨 나간다', theme: 1, w: 18, lw: [3, 4], d: [5, 10], spikes: true },
@@ -25,7 +25,20 @@ const ZONES = [
   { name: '성층권', sub: '공기가 얇아진다', theme: 8, w: 32, lw: [3, 4], d: [6, 11], wind: true, ice: true },
   { name: '궤도 정거장', sub: '지구가 내려다보인다', theme: 9, w: 34, lw: [3, 3], d: [6, 11], moving: true, pads: true },
   { name: '달 표면', sub: '조용하고, 차갑다', theme: 10, w: 36, lw: [3, 3], d: [6, 11], spikes: true },
-  { name: '우주의 끝', sub: '떨어지면 끝까지', theme: 11, w: 38, lw: [2, 3], d: [7, 11], summit: true },
+  { name: '우주의 문턱', sub: '떨어지면 끝까지', theme: 11, w: 38, lw: [2, 3], d: [7, 11] },
+  // ---- 우주를 뚫고 → 행성을 관통 ----
+  { name: '별의 바다', sub: '반짝이는 별에 닿으면 튕겨 나간다', theme: 13, w: 40, lw: [3, 4], d: [6, 11], stars: 1 },
+  { name: '성운', sub: '보랏빛 구름 속에선 몸이 가볍다', theme: 14, w: 42, lw: [3, 4], d: [6, 12], nebula: 0.7, stars: 0.6 },
+  { name: '쌍성계', sub: '두 태양 사이로 혜성이 지나간다', theme: 15, w: 44, lw: [3, 4], d: [6, 11], comets: 1, stars: 0.3 },
+  { name: '소행성대', sub: '중력 구슬이 몸을 끌어당긴다', theme: 16, w: 46, lw: [3, 4], d: [6, 12], orbs: 1 },
+  { name: '혜성의 길', sub: '별과 혜성이 쏟아진다', theme: 17, w: 48, lw: [3, 3], d: [6, 11], stars: 0.8, comets: 0.8 },
+  { name: '행성 대기권', sub: '거대한 행성이 머리 위에', theme: 18, w: 50, lw: [3, 4], d: [6, 11], wind: true, pads: true },
+  { name: '지각', sub: '행성을 뚫고 들어간다', theme: 19, w: 52, lw: [3, 4], d: [5, 10], spikes: true },
+  { name: '맨틀', sub: '뜨거운 기둥이 밀어 올린다', theme: 20, w: 54, lw: [3, 4], d: [6, 11], magma: 0.9 },
+  { name: '외핵', sub: '녹은 쇠가 흐르고 중력이 뒤틀린다', theme: 21, w: 56, lw: [3, 4], d: [6, 11], moving: true, orbs: 0.8 },
+  { name: '내핵', sub: '행성의 한가운데, 무게가 사라진다', theme: 22, w: 58, lw: [3, 4], d: [7, 12], nebula: 1, stars: 0.9 },
+  { name: '반대편 지각', sub: '빛이 새어 들어온다', theme: 23, w: 60, lw: [3, 4], d: [6, 11], ice: true, comets: 0.7 },
+  { name: '새로운 하늘', sub: '처음 보는 하늘', theme: 24, w: 62, lw: [2, 3], d: [7, 12], stars: 0.8, orbs: 0.7, comets: 0.4 },
 ];
 const TOTAL = ZONES.length * ZROWS;
 const zoneOf = b => Math.min(ZONES.length - 1, Math.floor(b / ZROWS));
@@ -56,7 +69,9 @@ function dropDepth(b, c0, c1) {
 
 let b = 5, prev = { b: 0, c0: 10, c1: 27 };
 let movingToggle = 0;
+let SNAP; // 예전(12구역) 맵의 벽 가시를 그대로 두기 위한 난수 상태
 while (b < TOTAL - 4) {
+  if (SNAP === undefined && b >= 12 * ZROWS - 4) SNAP = s;
   const z = ZONES[zoneOf(b)];
   const [lo, hi] = bounds(b);
   let w = ri(z.lw[0], z.lw[1]);
@@ -74,6 +89,7 @@ while (b < TOTAL - 4) {
     let ok = true;
     for (let c = c0 - 1; c <= c1 + 1; c++) for (let bb = b - 1; bb <= b + 2; bb++) { const g = get(bb, c); if (g === '(' || g === ')') ok = false; }
     for (let c = c0; c <= c1; c++) if (get(b, c) !== '.' || get(b + 1, c) !== '.') ok = false;
+    for (let c = c0 - 3; c <= c1 + 3 && ok; c++) for (let bb = b - 3; bb <= b + 4; bb++) { const g = get(bb, c); if (g === '*' || g === '@' || g === '+') { ok = false; break; } }
     if (!ok) continue;
     if (prev.b > 0) {
       if (dist < z.d[0] || dist > z.d[1]) continue;
@@ -108,6 +124,38 @@ while (b < TOTAL - 4) {
     const ch2 = (toRight === helpful) ? 'r' : 'l';
     if (!tame) for (const rb of [b - 3, b - 2]) for (let c = 0; c < FW; c++) if (get(rb, c) === '.') put(rb, c, ch2);
   }
+  // ---- 우주 장치 ----
+  if (prev.b > 0) {
+    const pc = (prev.c0 + prev.c1) / 2, cen = (C.c0 + C.c1) / 2;
+    const airish = ch => ch === '.' || ch === '~' || ch === 'r' || ch === 'l';
+    const clear = (bb, cc, rad) => { if (cc < lo + 2 || cc > hi - 2) return false; for (let y = bb - rad; y <= bb + rad; y++) for (let x = cc - rad; x <= cc + rad; x++) if (!airish(get(y, x))) return false; return true; };
+    if (z.nebula) { // 성운: 몸이 가벼워지는 구름
+      if (z.nebula >= 1) { for (let y = prev.b + 1; y < b; y++) for (let x = lo; x <= hi; x++) if (get(y, x) === '.') put(y, x, '~'); }
+      else if (rnd() < z.nebula) { const x0 = Math.round(Math.min(pc, cen)) - ri(2, 4), x1 = Math.round(Math.max(pc, cen)) + ri(2, 4); for (let y = prev.b + 1; y < b; y++) for (let x = x0; x <= x1; x++) if (get(y, x) === '.') put(y, x, '~'); }
+    }
+    if (z.stars && rnd() < z.stars) { // 도는 별: 길목 근처
+      for (let k = 0; k < 14; k++) { // 점프 궤적 꼭대기 근처
+        const mx = Math.round((pc + cen) / 2) + ri(-3, 3), my = b + ri(0, 3);
+        if (clear(my, mx, 3)) { put(my, mx, '*'); break; }
+      }
+    }
+    if (z.comets && rnd() < z.comets) { // 혜성: 가로로 오간다
+      for (let k = 0; k < 12; k++) {
+        const my = b - ri(2, 3), mx = Math.round((pc + cen) / 2) + ri(-5, 5);
+        if (clear(my, mx, 1)) { put(my, mx, '+'); break; }
+      }
+    }
+    if (z.orbs && rnd() < z.orbs) { // 중력 구슬: 길 옆에서 끌어당김
+      for (let k = 0; k < 14; k++) { // 목표 발판 너머나 위에서 끌어당김
+        const side = cen > pc ? 1 : -1, mx = Math.round(side > 0 ? C.c1 : C.c0) + side * ri(3, 7) - (k > 4 ? side * 6 : 0), my = b + ri(0, 3);
+        if (clear(my, mx, 2)) { put(my, mx, '@'); break; }
+      }
+    }
+    if (z.magma && rnd() < z.magma) { // 마그마 기둥: 타면 밀어 올림
+      const side = cen > pc ? -1 : 1, x0 = side < 0 ? C.c0 - 3 : C.c1 + 2;
+      for (let y = prev.b + 1; y < b; y++) for (let x = x0; x < x0 + 2; x++) if (x >= lo && x <= hi && get(y, x) === '.') put(y, x, 'u');
+    }
+  }
   prev = L;
   let gap = 5;
   if (kind === 'pad') gap = 9 + ri(0, 1);
@@ -124,6 +172,7 @@ while (b < TOTAL - 4) {
   put(gb + 1, c0 + 1, 'G');
 }
 // 가시 굴·달 표면: 벽 가시
+const sKeep = s; if (SNAP !== undefined) s = SNAP;
 for (const zi of [1, 10]) for (let b2 = zi * ZROWS + 2; b2 < (zi + 1) * ZROWS - 1; b2++) {
   const [lo, hi] = bounds(b2);
   if (rnd() < 0.16 && get(b2, lo) === '.' && get(b2 - 1, lo) === '.' && get(b2 + 1, lo) === '.') put(b2, lo, '>');

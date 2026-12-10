@@ -25,12 +25,29 @@
     /* 10 달 표면 */ { s: '#9a9a96', l: '#c8c8c2', d: '#6a6a66', o: '#232322', top: '#d8d8d2', top2: '#a8a8a2', bg: null, bm: null, lamp: '#ffffff', tile: 'moon', deco: 'moon' },
     /* 11 우주의 끝 */ { s: '#5a3c8c', l: '#8a6ccf', d: '#3a2460', o: '#120a22', top: '#ffd34e', top2: '#c79a2a', bg: null, bm: null, lamp: '#ffd34e', tile: 'crystal', deco: 'space' },
     /* 12 지옥 */ { s: '#6a2a22', l: '#94402e', d: '#401812', o: '#140605', top: '#ff6a2a', top2: '#b8341a', bg: '#2a0e0c', bm: '#1c0807', lamp: '#ff5a1a', tile: 'stone', deco: 'hell' },
+    /* 13 별의 바다 */ { s: '#3e4a7a', l: '#6a7ac0', d: '#28305a', o: '#0c0e20', top: '#9fd8ff', top2: '#5a8ad0', bg: null, bm: null, lamp: '#bfe4ff', tile: 'crystal', deco: 'stars' },
+    /* 14 성운 */ { s: '#6a3c8a', l: '#9a6ccf', d: '#45245e', o: '#160a22', top: '#ff9ae0', top2: '#c45aa8', bg: null, bm: null, lamp: '#ff9ae0', tile: 'crystal', deco: 'nebula' },
+    /* 15 쌍성계 */ { s: '#7a6a5a', l: '#a8957e', d: '#544638', o: '#1e1810', top: '#ffcf6a', top2: '#d0922e', bg: null, bm: null, lamp: '#ffd88a', tile: 'moon', deco: 'binary' },
+    /* 16 소행성대 */ { s: '#6e6660', l: '#9a928a', d: '#4a4440', o: '#1a1816', top: '#c8c0b4', top2: '#8a827a', bg: null, bm: null, lamp: '#e8e0d0', tile: 'moon', deco: 'asteroid' },
+    /* 17 혜성의 길 */ { s: '#4a6a8a', l: '#7aa0c4', d: '#304a64', o: '#0e1620', top: '#d4f4ff', top2: '#8ac8e8', bg: null, bm: null, lamp: '#d4f4ff', tile: 'crystal', deco: 'comet' },
+    /* 18 행성 대기권 */ { s: '#8a6a8a', l: '#b494b4', d: '#604460', o: '#22142a', top: '#ffd0a0', top2: '#d09070', bg: null, bm: null, lamp: '#ffc890', tile: 'stone', deco: 'atmos' },
+    /* 19 지각 */ { s: '#7a5a44', l: '#a07a5c', d: '#523a2a', o: '#1e140c', top: '#c89a6a', top2: '#8a6a4a', bg: '#3a2a20', bm: '#2a1e16', lamp: '#ffb060', tile: 'stone', deco: 'crust' },
+    /* 20 맨틀 */ { s: '#8a3a24', l: '#c0583a', d: '#5a2216', o: '#200a06', top: '#ffa040', top2: '#d0602a', bg: '#4a1810', bm: '#341008', lamp: '#ff7a2a', tile: 'stone', deco: 'mantle' },
+    /* 21 외핵 */ { s: '#9a7a3a', l: '#d0aa5a', d: '#6a5224', o: '#241a08', top: '#fff0a0', top2: '#e8c050', bg: '#5a3e14', bm: '#42300e', lamp: '#ffe07a', tile: 'metal', deco: 'outercore' },
+    /* 22 내핵 */ { s: '#7ab0d0', l: '#c0e8ff', d: '#4a7a9a', o: '#10202c', top: '#ffffff', top2: '#c0f0ff', bg: '#2a4a66', bm: '#1e3850', lamp: '#e0f8ff', tile: 'crystal', deco: 'core' },
+    /* 23 반대편 지각 */ { s: '#6a5a7a', l: '#9484a8', d: '#463a54', o: '#18121e', top: '#a8e0d0', top2: '#6ab0a0', bg: '#2e2638', bm: '#221c2a', lamp: '#a8ffe0', tile: 'stone', deco: 'crust2' },
+    /* 24 새로운 하늘 */ { s: '#3a8a7a', l: '#6ac0a8', d: '#246052', o: '#0a201c', top: '#ffe080', top2: '#c0e070', bg: null, bm: null, lamp: '#fff0b0', tile: 'stone', deco: 'alien' },
   ];
+  const SPACEY = new Set(['strato', 'space', 'stars', 'nebula', 'binary', 'asteroid', 'comet', 'atmos', 'alien']);
+  const ROCKY = new Set(['crust', 'mantle', 'outercore', 'core', 'crust2']);
   // 구역별 하늘 (위, 아래) — 뚫린 곳·창문·탑 바깥에서 보임
   const SKY = [
     ['#1a120e', '#140d0a'], ['#1a0f0c', '#140b08'], ['#121626', '#0e121e'], ['#141a18', '#121614'],
     ['#2a3a72', '#f09a74'], ['#e8956a', '#ffe0a6'], ['#3a2a78', '#c06aa0'], ['#5a9ae8', '#bfe0ff'],
     ['#0e1a48', '#2a5aa8'], ['#03040c', '#0a1430'], ['#020208', '#04050e'], ['#05020c', '#0c0618'],
+    ['#04030e', '#06081a'], ['#140624', '#0a0418'], ['#1e0e0a', '#0c0614'], ['#06060c', '#0a0a14'],
+    ['#040a1a', '#060a18'], ['#3a1e3a', '#0a0a20'], ['#1a0c08', '#2a1408'], ['#2a0c06', '#1a0806'],
+    ['#2a1e06', '#2a1206'], ['#0c1a2a', '#201806'], ['#3a4a70', '#0e1a2a'], ['#3aa0c8', '#f0a0b8'],
   ];
   const zoneAtY = y => S.zoneAt(world, Math.floor(y / T));
   const themeAtRow = r => S.zoneAt(world, r).theme;
@@ -53,7 +70,7 @@
 
   const tk = (c, r) => S.tileAt(world, c, r);
   const isSol = (c, r) => { const k = tk(c, r); return k === K.STONE || k === K.ICE; };
-  const isAirish = (c, r) => { const k = tk(c, r); return k === K.AIR || k === K.WR || k === K.WL || k === K.UP; };
+  const isAirish = (c, r) => { const k = tk(c, r); return k === K.AIR || k === K.WR || k === K.WL || k === K.UP || k === K.NEB; };
   const inInner = (c, r) => { const I = world.inner[Math.max(0, Math.min(world.rows - 1, r))]; return c >= I[0] && c <= I[1]; };
 
   // ---------- 정적 레이어 ----------
@@ -74,6 +91,15 @@
       if (lx > 14 && lx < 50 && (ay > 40 || Math.hypot(lx - 32, ay - 40) < 18)) return 0;
     }
     const n = hash(gx, gy);
+    if (ROCKY.has(P.deco)) { // 행성 속: 층층이 쌓인 바위 + 빛나는 결
+      const band = Math.floor((gy + Math.sin(gx * 0.05) * 6) / 7), cell = hash(Math.floor(gx / 13), band);
+      let col = mixInt(P.bg, cell > 0.5 ? WHITE : BLACK, Math.abs(cell - 0.5) * 0.2);
+      if ((gy + Math.round(Math.sin(gx * 0.05) * 6)) % 7 === 0) col = P.bm;
+      if (P.deco === 'mantle' && hash(Math.floor(gx / 3), Math.floor(gy / 40)) < 0.04) col = mixInt(col, [255, 120, 40], 0.5);
+      if (P.deco === 'outercore' && Math.abs(Math.sin(gx * 0.08 + gy * 0.03)) < 0.04) col = mixInt(col, [255, 220, 120], 0.35);
+      if (P.deco === 'core' && n < 0.012) col = hexInt('#e0f8ff');
+      return col;
+    }
     if (P.deco === 'cave' || P.deco === 'hell') { // 울퉁불퉁 바위벽
       const cell = hash(Math.floor(gx / 11), Math.floor(gy / 9) + (Math.floor(gx / 11) % 2) * 3);
       let col = mixInt(P.bg, cell > 0.5 ? WHITE : BLACK, Math.abs(cell - 0.5) * 0.16);
@@ -154,9 +180,9 @@
         const c = l + Math.floor(hash(zi * 31 + tries, 5) * (rr - l + 1));
         if (!isAirish(c, r) || !isAirish(c, r - 1) || !isAirish(c, r + 1)) continue;
         if (lamps.some(q => Math.abs(q.x - c * T) < 56 && Math.abs(q.y - r * T) < 56)) continue;
-        if (!P.bg && deco !== 'strato' && deco !== 'space') continue;
+        if (!P.bg && !SPACEY.has(deco)) continue;
         const x = c * T + 8, y = r * T + 8;
-        const kind = deco === 'ice' ? 'crystal' : deco === 'cave' ? 'shroom' : deco === 'factory' || deco === 'station' ? 'bulb' : deco === 'spring' ? 'neon' : deco === 'strato' || deco === 'space' ? 'star' : 'torch';
+        const kind = deco === 'ice' || deco === 'core' ? 'crystal' : SPACEY.has(deco) && deco !== 'strato' && deco !== 'space' ? 'star' : deco === 'outercore' ? 'bulb' : deco === 'cave' ? 'shroom' : deco === 'factory' || deco === 'station' ? 'bulb' : deco === 'spring' ? 'neon' : deco === 'strato' || deco === 'space' ? 'star' : 'torch';
         lamps.push({ x, y: y - 4, col: TH[th].lamp, kind, ph: hash(c, r) * 10 });
         lampN++;
         if (kind === 'crystal') {
@@ -205,6 +231,10 @@
         const x = xl + Math.floor(hash(i, zi + 77) * (xr - xl)), y = Z.y0 + Math.floor(hash(i, zi + 78) * (Z.y1 - Z.y0));
         for (let j = 0; j < 5; j++) shade(x + Math.floor(hash(i, j) * 5), y + Math.floor(hash(j, i) * 3), deco === 'cave' ? [60, 120, 100] : [70, 140, 60], 0.3);
       }
+      if (deco === 'mantle' || deco === 'outercore') for (let i = 0; i < 50; i++) { // 녹은 줄기
+        const x = xl + Math.floor(hash(i, 310 + zi) * (xr - xl)), y = Z.y0 + Math.floor(hash(i, 311 + zi) * (Z.y1 - Z.y0)), len = 5 + Math.floor(hash(i, 312) * 14);
+        for (let j = 0; j < len; j++) shade(x, y + j, deco === 'mantle' ? [255, 110, 40] : [255, 230, 140], 0.45 - j * 0.025);
+      }
       if (deco === 'hell') for (let i = 0; i < 40; i++) { // 용암 줄기
         const x = xl + Math.floor(hash(i, 300) * (xr - xl)), y = Z.y0 + Math.floor(hash(i, 301) * (Z.y1 - Z.y0)), len = 4 + Math.floor(hash(i, 302) * 10);
         for (let j = 0; j < len; j++) shade(x, y + j, [255, 110, 40], 0.5 - j * 0.03);
@@ -246,6 +276,17 @@
         if (!near) continue;
       }
       drawTileInto(px, c, r, k, set);
+    }
+    // 5.5) 성운 칸: 보랏빛 안개 (안에선 몸이 가볍다)
+    for (let r = 0; r < world.rows; r++) for (let c = 0; c < world.cols; c++) {
+      if (tk(c, r) !== K.NEB) continue;
+      const core = thI[themeAtRow(r)].deco === 'core';
+      for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
+        const gx = c * T + x, gy = r * T + y, n = hash(Math.floor(gx / 3), Math.floor(gy / 3)), cur = get(gx, gy);
+        const tint = core ? [150, 220, 255] : (n < 0.5 ? [190, 90, 230] : [255, 110, 190]);
+        if (cur >>> 24) { if ((gx + gy) % 2 === 0) set(gx, gy, mixInt(cur, tint, 0.14 + n * 0.08)); }
+        else if (((gx + gy) % 2 === 0 && n < 0.75) || n < 0.12) set(gx, gy, rgbInt(tint[0], tint[1], tint[2], Math.round(34 + n * 40)));
+      }
     }
     // 6) 윗면 장식 · 아랫면 매달린 것
     for (let r = 0; r < world.rows; r++) for (let c = 0; c < world.cols; c++) {
@@ -322,7 +363,7 @@
         if (outer) col = mixInt(col, BLACK, 0.18);
         if (aU) {
           if (y === 0) col = P.o;
-          else if (y <= 2 && ['forest', 'cave', 'ice', 'spring', 'cloud', 'strato', 'space', 'hell'].includes(P.deco)) col = y === 1 ? P.top : P.top2;
+          else if (y <= 2 && (['forest', 'cave', 'ice', 'spring', 'cloud', 'strato', 'space', 'hell'].includes(P.deco) || SPACEY.has(P.deco) || ROCKY.has(P.deco))) col = y === 1 ? P.top : P.top2;
           else if (y === 3 && (P.deco === 'forest' || P.deco === 'ice') && hash(gx, 7) < 0.4) col = P.top2;
           else if (y === 1) col = P.l;
         }
@@ -367,7 +408,7 @@
   function breakTile(c, r, quiet) {
     const idx = r * world.cols + c;
     const k = world.grid[idx];
-    if (broken.has(idx) || k === K.AIR || k === K.SLL || k === K.SLR || k === K.WR || k === K.WL || k === K.UP || k === K.GOAL) return false;
+    if (broken.has(idx) || k === K.AIR || k === K.SLL || k === K.SLR || k === K.WR || k === K.WL || k === K.UP || k === K.NEB || k === K.GOAL) return false;
     if (!inInner(c, r)) return false;
     const img = sctx.getImageData(c * T, r * T, T, T);
     broken.set(idx, { c, r, k, img });
@@ -499,6 +540,7 @@
     slope: () => noise(0.12, 0.05, 1600),
     bonk: () => { tone('square', 220, 120, 0.07, 0.05); noise(0.05, 0.08, 900); },
     spike: () => { tone('sawtooth', 620, 140, 0.22, 0.09); noise(0.14, 0.12, 3000, 'highpass'); },
+    star: () => { tone('square', 880, 1760, 0.09, 0.06); tone('sine', 1320, 660, 0.22, 0.08); },
     pad: () => { tone('sine', 220, 980, 0.28, 0.14); tone('square', 110, 440, 0.12, 0.04); },
     fall: m => { tone('triangle', 520, 110, 0.5 + Math.min(1, m / 60) * 0.6, 0.07); if (m >= 30) tone('sawtooth', 200, 60, 0.9, 0.04, 0.1); },
     fizz: () => tone('square', 120, 90, 0.06, 0.03),
@@ -596,7 +638,7 @@
     const Z = world.zones[z - 1];
     for (let r = Math.floor(Z.y0 / T); r < Math.floor(Z.y1 / T); r++) {
       const [l, rr] = world.inner[r];
-      for (let c = l; c <= rr; c++) if (isSol(c, r) && tk(c, r - 1) === K.AIR && inInner(c, r - 1)) return { x: c * T + 2, y: r * T - PS };
+      for (let c = l; c <= rr; c++) if (isSol(c, r) && isAirish(c, r - 1) && inInner(c, r - 1)) return { x: c * T + 2, y: r * T - PS };
     }
     return { x: world.start.x, y: world.start.y };
   }
@@ -841,6 +883,10 @@
       else if (e.t === 'spike') {
         sfx.spike(); shake = 4; fx.flash = 0.35; fx.q += 0.4;
         for (let i = 0; i < 12; i++) part(e.x + PS / 2, e.y + PS / 2, (Math.random() - 0.5) * 220, (Math.random() - 0.5) * 220, 0.4, i % 2 ? '#ff5a5a' : '#ffd34e', 300);
+      } else if (e.t === 'star') {
+        sfx.star(); shake = Math.max(shake, 3); fx.q -= 0.4;
+        rings.push({ x: e.sx, y: e.sy, r: 2, life: 0.35, col: '#ffd34e' });
+        for (let i = 0; i < 14; i++) part(e.sx, e.sy, (Math.random() - 0.5) * 260, (Math.random() - 0.5) * 260, 0.45, i % 2 ? '#ffd34e' : '#ffffff', 120);
       } else if (e.t === 'pad') {
         sfx.pad(); fx.q = -0.5;
         padAnim.set(Math.floor((e.x + PS / 2) / T) + ',' + Math.floor((e.y + PS + 4) / T), 1);
@@ -919,6 +965,80 @@
     return hex(skyPts[skyPts.length - 1][1]);
   }
   const clamp01 = v => Math.max(0, Math.min(1, v));
+  // ---------- 우주 풍경 (별의 바다 ~ 새로운 하늘) ----------
+  const ZW = world.zones;
+  const zoneFade = (i, cy) => { const Z = ZW[i]; if (!Z) return 0; const h = Z.y1 - Z.y0; return clamp01(1.3 - Math.abs(cy - (Z.y0 + Z.y1) / 2) / h); };
+  function disc(x, y, R, col) { b.fillStyle = col; b.beginPath(); b.arc(Math.round(x), Math.round(y), R, 0, Math.PI * 2); b.fill(); }
+  function drawSun(x, y, R, c1, c2, now) {
+    b.globalCompositeOperation = 'lighter';
+    b.globalAlpha = 0.9; b.drawImage(glowSprite(c1, Math.round(R * 3)), Math.round(x - R * 3), Math.round(y - R * 3));
+    b.globalAlpha = 0.5; b.fillStyle = c1;
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + now * 0.15, L2 = R * (1.5 + 0.35 * Math.sin(now * 2 + i)); for (let k = R; k < L2; k += 2) b.fillRect(Math.round(x + Math.cos(a) * k), Math.round(y + Math.sin(a) * k), 2, 2); }
+    b.globalAlpha = 1; b.globalCompositeOperation = 'source-over';
+    disc(x, y, R, c1); disc(x - R * 0.15, y - R * 0.15, R * 0.75, c2);
+    b.fillStyle = 'rgba(255,255,255,0.7)'; b.fillRect(Math.round(x - R * 0.4), Math.round(y - R * 0.45), Math.max(2, Math.round(R * 0.25)), 2);
+  }
+  function drawPlanet(x, y, R, c1, c2, ring, now) {
+    if (ring) { b.strokeStyle = ring; b.lineWidth = 2; b.beginPath(); b.ellipse(Math.round(x), Math.round(y), R * 1.9, R * 0.45, -0.25, Math.PI, Math.PI * 2); b.stroke(); }
+    b.save(); b.beginPath(); b.arc(Math.round(x), Math.round(y), R, 0, Math.PI * 2); b.clip();
+    b.fillStyle = c1; b.fillRect(x - R, y - R, R * 2, R * 2);
+    b.fillStyle = c2; for (let k = -R; k < R; k += 5) b.fillRect(Math.round(x - R), Math.round(y + k + Math.sin(k + now * 0.3) * 1.5), R * 2, 2);
+    b.fillStyle = 'rgba(0,0,0,0.38)'; b.beginPath(); b.arc(Math.round(x + R * 0.45), Math.round(y + R * 0.25), R, 0, Math.PI * 2); b.fill();
+    b.restore();
+    if (ring) { b.strokeStyle = ring; b.lineWidth = 2; b.beginPath(); b.ellipse(Math.round(x), Math.round(y), R * 1.9, R * 0.45, -0.25, 0, Math.PI); b.stroke(); }
+  }
+  // 구역마다 옆에 떠 있는 천체: [구역, 종류, 높이(0 아래~1 위), 좌우(-1/1), 크기, 색1, 색2, 고리]
+  const BODIES = [
+    [12, 'sun', 0.3, 1, 16, '#9fd8ff', '#e8f6ff'], [12, 'cluster', 0.75, -1, 34], [12, 'planet', 0.95, 1, 9, '#c06a4a', '#e09a6a'],
+    [13, 'cloud', 0.3, -1, 70, '#c060e0'], [13, 'cloud', 0.7, 1, 80, '#ff70b0'], [13, 'planet', 0.55, -1, 7, '#6ad0c0', '#a0f0e0', 'rgba(220,255,250,0.6)'],
+    [14, 'sun', 0.35, -1, 22, '#ffb040', '#fff0b0'], [14, 'sun', 0.65, 1, 13, '#ff6a4a', '#ffc0a0'],
+    [15, 'rocks', 0.5, 0, 0], [15, 'planet', 0.8, 1, 11, '#8a8a9a', '#a8a8b8'],
+    [16, 'galaxy', 0.3, 1, 40], [16, 'planet', 0.75, -1, 18, '#d0a060', '#e8c890', 'rgba(255,230,180,0.7)'], [16, 'comets', 0.5, 0, 0],
+    [17, 'cluster', 0.2, 1, 30],
+    [23, 'sun', 0.6, 1, 24, '#ffb060', '#fff0c0'], [23, 'sun', 0.85, -1, 10, '#a0e0ff', '#ffffff'], [23, 'planet', 0.4, -1, 14, '#e0a0d0', '#f0c8e8', 'rgba(255,240,255,0.7)'],
+  ];
+  function drawSpace(cy, sy, now) {
+    if (cy > ZW[11].y0 + 600) return;
+    for (const [zi, kind, hy, side, R, c1, c2, ring] of BODIES) {
+      const Z = ZW[zi]; if (!Z) continue;
+      const a = zoneFade(zi, cy); if (a <= 0) continue;
+      const ay = Z.y1 - (Z.y1 - Z.y0) * hy;
+      const y = lh / 2 + (ay - (sy + lh / 2)) * 0.45;
+      const x = side < 0 ? lw * 0.13 : side > 0 ? lw * 0.87 : lw / 2;
+      if (y < -R * 4 - 40 || y > lh + R * 4 + 40) continue;
+      b.globalAlpha = a;
+      if (kind === 'sun') drawSun(x, y, R, c1, c2, now);
+      else if (kind === 'planet') drawPlanet(x, y, R, c1, c2, ring, now);
+      else if (kind === 'cluster') for (let i = 0; i < 46; i++) { const ang = hash(i, 401) * 6.283, d = Math.pow(hash(i, 402), 1.6) * R; b.fillStyle = `rgba(255,255,255,${(0.3 + 0.7 * Math.abs(Math.sin(now + i))) * a})`; b.fillRect(Math.round(x + Math.cos(ang) * d), Math.round(y + Math.sin(ang) * d * 0.7), hash(i, 403) < 0.1 ? 2 : 1, 1); }
+      else if (kind === 'galaxy') for (let i = 0; i < 120; i++) { const t2 = i / 120, arm = i % 2, ang = t2 * 7 + arm * Math.PI + now * 0.05, d = t2 * R; b.fillStyle = i % 5 ? `rgba(200,180,255,${0.55 * a})` : `rgba(255,255,255,${0.8 * a})`; b.fillRect(Math.round(x + Math.cos(ang) * d), Math.round(y + Math.sin(ang) * d * 0.45), 1, 1); }
+      else if (kind === 'cloud') { const [r, gg, bb] = hex(c1); for (let k = 0; k < 6; k++) { b.fillStyle = `rgba(${r},${gg},${bb},${0.07 * a})`; const w2 = R * (2 - k * 0.25), h2 = R * (0.9 - k * 0.12); b.fillRect(Math.round(x - w2 / 2 + Math.sin(now * 0.2 + k) * 6), Math.round(y - h2 / 2 + k * 3), Math.round(w2), Math.round(h2)); } }
+      else if (kind === 'rocks') for (let i = 0; i < 26; i++) { const sp = 4 + hash(i, 410) * 10, rx = ((hash(i, 411) * (lw + 40) + now * sp) % (lw + 40)) - 20, ry = y + (hash(i, 412) - 0.5) * lh * 1.4, s2 = 2 + Math.floor(hash(i, 413) * 5); b.fillStyle = '#5a544e'; b.fillRect(Math.round(rx), Math.round(ry), s2 + 1, s2); b.fillStyle = '#8a827a'; b.fillRect(Math.round(rx), Math.round(ry), s2, 1); }
+      else if (kind === 'comets') for (let i = 0; i < 4; i++) { const per = 9 + hash(i, 420) * 6, ph = ((now + hash(i, 421) * per) % per) / per, hx = lw * (1.2 - ph * 1.6), hy2 = y + (hash(i, 422) - 0.5) * lh + ph * 60; for (let k = 0; k < 24; k++) { b.fillStyle = `rgba(200,240,255,${(1 - k / 24) * 0.6 * a})`; b.fillRect(Math.round(hx + k * 3), Math.round(hy2 - k * 1.2), 2, 1); } b.fillStyle = `rgba(255,255,255,${a})`; b.fillRect(Math.round(hx) - 1, Math.round(hy2) - 1, 3, 3); }
+      b.globalAlpha = 1;
+    }
+    // 대기권 빛 (행성에 가까워질수록)
+    const atm = zoneFade(17, cy);
+    if (atm > 0) { const gr = b.createLinearGradient(0, 0, 0, lh); gr.addColorStop(0, `rgba(255,170,120,${0.25 * atm})`); gr.addColorStop(1, 'rgba(255,170,120,0)'); b.fillStyle = gr; b.fillRect(0, 0, lw, lh); }
+    drawBigPlanet(sy, now);
+  }
+  // 뚫고 지나가는 행성: 실제 위치에 그린 단면 (지각 → 맨틀 → 외핵 → 내핵)
+  function drawBigPlanet(sy, now) {
+    if (!ZW[22]) return;
+    const top = ZW[22].y0 + 6, bot = ZW[18].y1 - 6, PR = (bot - top) / 2, PCY = (top + bot) / 2, cx = WW / 2 + ox;
+    if (sy > bot + 140 || sy + lh < top - 140) return;
+    const L = [[PR + 90, 'rgba(150,200,255,0.07)'], [PR + 40, 'rgba(170,215,255,0.12)'], [PR, '#3a8a7a'], [PR - 8, '#6a5240'], [PR * 0.86, '#9a3a1a'], [PR * 0.58, '#d89a30'], [PR * 0.3, '#dff4ff']];
+    for (let y = 0; y < lh; y += 2) {
+      const wy = sy + y, dy = wy - PCY;
+      if (Math.abs(dy) >= PR + 90) continue;
+      for (let i = 0; i < L.length; i++) {
+        const r = L[i][0]; if (Math.abs(dy) >= r) continue;
+        const hw = Math.sqrt(r * r - dy * dy);
+        let col = L[i][1];
+        if (i >= 3) { const bnd = hash(Math.floor((wy + Math.sin(now * 0.5 + wy * 0.01) * 4) / 10), i * 7); if (bnd < 0.3) col = i === 6 ? '#ffffff' : i === 5 ? '#f0c050' : i === 4 ? '#c0502a' : '#5a4434'; }
+        b.fillStyle = col; b.fillRect(Math.round(cx - hw), y, Math.round(hw * 2), 2);
+      }
+    }
+  }
   function drawBackground(sy, now) {
     // 하늘 (지표면 위)
     const sSurf = SURFACE_Y - sy; // 화면에서 지표면 y
@@ -948,7 +1068,9 @@
       }
       // 지구 (궤도 이상)
       const ea = clamp01((world.zones[9].y1 - cy) / (world.zones[9].y1 - world.zones[11].y0));
-      if (ea > 0) {
+      const eFade = clamp01((cy - world.zones[14].y0) / (world.zones[12].y1 - world.zones[14].y0));
+      if (ea > 0 && eFade > 0) {
+        b.globalAlpha = eFade;
         const R = lw * (1.5 - ea * 0.9), ex = lw / 2, ey = lh * (0.82 + ea * 0.25) + R;
         b.save(); b.beginPath(); b.arc(ex, ey, R, 0, Math.PI * 2); b.clip();
         b.fillStyle = '#2a5db0'; b.fillRect(0, ey - R, lw, R * 2);
@@ -957,9 +1079,10 @@
         b.restore();
         b.strokeStyle = 'rgba(140,210,255,0.8)'; b.lineWidth = 2; b.beginPath(); b.arc(ex, ey, R + 1, Math.PI, Math.PI * 2); b.stroke();
         b.strokeStyle = 'rgba(140,210,255,0.25)'; b.lineWidth = 6; b.beginPath(); b.arc(ex, ey, R + 5, Math.PI, Math.PI * 2); b.stroke();
+        b.globalAlpha = 1;
       }
       // 성운 · 행성 (우주)
-      const sa = clamp01((world.zones[10].y1 - cy) / (world.zones[10].y1 - world.zones[11].y0));
+      const sa = clamp01((world.zones[10].y1 - cy) / (world.zones[10].y1 - world.zones[11].y0)) * clamp01((cy - world.zones[13].y0) / (world.zones[12].y1 - world.zones[13].y0));
       if (sa > 0) {
         for (let i = 0; i < 6; i++) {
           const x = hash(i, 70) * lw, y = hash(i, 71) * lh * 0.7, r = 30 + hash(i, 72) * 50;
@@ -973,6 +1096,7 @@
         b.fillStyle = 'rgba(255,230,180,0.8)'; b.fillRect(px0 - 22, py0 + 1, 44, 1);
         b.globalAlpha = 1;
       }
+      drawSpace(cy, sy, now);
       // 산 · 나무 (지표면 근처)
       if (sSurf < lh + 200 && sSurf > -10) {
         for (let layer = 0; layer < 2; layer++) {
@@ -1037,6 +1161,44 @@
     b.fillStyle = '#1b122c'; b.fillRect(x + 1, top - 1, 14, 3);
     b.fillStyle = '#ff5aa8'; b.fillRect(x + 2, top, 12, 1);
     b.fillStyle = '#ffc4e6'; b.fillRect(x + 2, top, 4, 1);
+  }
+  // ---------- 별 · 혜성 · 중력 구슬 ----------
+  function drawSpaceObjs(sy, now) {
+    const vis = (x, y, m) => x + ox > -m && x + ox < lw + m && y - sy > -m && y - sy < lh + m;
+    for (const o of world.orbs || []) {
+      if (!vis(o.x, o.y, S.C.ORB_R + 10)) continue;
+      const x = Math.round(o.x + ox), y = Math.round(o.y - sy);
+      // 끌어당기는 범위: 안쪽으로 빨려드는 점선 고리
+      for (let k = 0; k < 3; k++) {
+        const rr = S.C.ORB_R * (1 - ((now * 0.35 + k / 3) % 1));
+        b.fillStyle = `rgba(190,150,255,${0.32 * (1 - rr / S.C.ORB_R) + 0.05})`;
+        for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2 + now * 0.4; b.fillRect(Math.round(x + Math.cos(a) * rr), Math.round(y + Math.sin(a) * rr), 1, 1); }
+      }
+      b.globalCompositeOperation = 'lighter'; b.globalAlpha = 0.5;
+      b.drawImage(glowSprite('#b48cff', 22), x - 22, y - 22);
+      b.globalAlpha = 1; b.globalCompositeOperation = 'source-over';
+      disc(x, y, 6, '#4a2a8a'); disc(x - 1, y - 1, 4, '#8a5ae0'); b.fillStyle = '#e0d0ff'; b.fillRect(x - 3, y - 3, 2, 1);
+      b.strokeStyle = 'rgba(220,200,255,0.8)'; b.lineWidth = 1; b.beginPath(); b.ellipse(x, y, 10, 3, now * 0.6, 0, Math.PI * 2); b.stroke();
+    }
+    for (const st of world.stars || []) {
+      if (!vis(st.x, st.y, 40)) continue;
+      const x = st.x + ox, y = st.y - sy;
+      if (st.kind === 'orbit') { // 궤도 점선
+        b.fillStyle = 'rgba(255,230,150,0.18)';
+        for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; b.fillRect(Math.round(st.cx + ox + Math.cos(a) * S.C.ORBIT_R), Math.round(st.cy - sy + Math.sin(a) * S.C.ORBIT_R), 1, 1); }
+      } else { // 혜성 꼬리 (움직이는 반대쪽)
+        const dir = st.px === undefined ? 0 : Math.sign(st.x - st.px) || st.ld || 1; st.ld = dir; st.px = st.x;
+        for (let k = 1; k < 16; k++) { b.fillStyle = `rgba(170,230,255,${(1 - k / 16) * 0.55})`; b.fillRect(Math.round(x - dir * k * 2.2), Math.round(y - 1 + Math.sin(now * 9 + k) * 0.8), 2, k < 6 ? 3 : 2); }
+      }
+      const comet = st.kind === 'comet', col = comet ? '#bfeaff' : '#ffd34e';
+      b.globalCompositeOperation = 'lighter'; b.globalAlpha = 0.75;
+      b.drawImage(glowSprite(col, 18), Math.round(x - 18), Math.round(y - 18));
+      b.globalAlpha = 1; b.globalCompositeOperation = 'source-over';
+      const R = 4 + (Math.sin(now * 6 + st.cy) > 0.6 ? 1 : 0), rx = Math.round(x), ry = Math.round(y);
+      b.fillStyle = col; b.fillRect(rx - 2, ry - 2, 5, 5); b.fillRect(rx - R - 1, ry, R * 2 + 3, 1); b.fillRect(rx, ry - R - 1, 1, R * 2 + 3);
+      b.fillRect(rx - 3, ry - 1, 7, 3); b.fillRect(rx - 1, ry - 3, 3, 7);
+      b.fillStyle = '#ffffff'; b.fillRect(rx - 1, ry - 1, 3, 3);
+    }
   }
   function drawPlat(p, sy, now) {
     const x = Math.round(p.x) + ox, y = Math.round(p.y - sy), w = p.w;
@@ -1160,7 +1322,8 @@
         drawPad(c * T + ox, r * T - sy, a > 0.5 ? (1 - a) * 2 : a * 2);
       } else if ((k === K.WR || k === K.WL || k === K.UP) && Math.random() < dtR * 1.4) {
         const dir = k === K.WR ? [1, 0] : k === K.WL ? [-1, 0] : [0, -1];
-        parts.push({ x: c * T + Math.random() * T, y: r * T + Math.random() * T, vx: dir[0] * 170, vy: dir[1] * 150, life: 0.45, max: 0.45, col: 'rgba(240,250,255,0.6)', g: 0, sz: 1, streak: dir });
+        const hot = k === K.UP && TH[themeAtRow(r)].deco === 'mantle';
+        parts.push({ x: c * T + Math.random() * T, y: r * T + Math.random() * T, vx: dir[0] * 170, vy: dir[1] * 150, life: 0.45, max: 0.45, col: hot ? (Math.random() < 0.5 ? '#ff7a2a' : '#ffd060') : 'rgba(240,250,255,0.6)', g: 0, sz: 1, streak: dir });
       }
     }
     for (let r = r0; r <= r1; r++) {
@@ -1177,8 +1340,13 @@
     if ((deco === 'ice' || deco === 'cloud' || deco === 'strato') && Math.random() < dtR * 14) parts.push({ x: rndX(), y: sy - 4, vx: (Math.random() - 0.5) * 12, vy: 16 + Math.random() * 14, life: 7, max: 7, col: 'rgba(240,248,255,0.85)', g: 0, sz: 1 });
     if ((deco === 'spike' || deco === 'hell') && Math.random() < dtR * (deco === 'hell' ? 16 : 6)) parts.push({ x: rndX(), y: sy + lh + 2, vx: (Math.random() - 0.5) * 8, vy: -14 - Math.random() * 20, life: 6, max: 6, col: deco === 'hell' ? (Math.random() < 0.5 ? '#ff5a1a' : '#ffb040') : '#ff7a3c', g: 0, sz: 1 });
     if ((deco === 'cave' || deco === 'forest' || deco === 'spring' || deco === 'space') && Math.random() < dtR * 5) parts.push({ x: rndX(), y: sy + Math.random() * lh, vx: (Math.random() - 0.5) * 6, vy: -3 - Math.random() * 4, life: 3, max: 3, col: deco === 'cave' ? '#5cf2c8' : deco === 'spring' ? '#ff86d6' : deco === 'space' ? '#c9a2ff' : '#fff2b0', g: 0, sz: 1, blink: true });
+    if ((deco === 'stars' || deco === 'comet' || deco === 'binary' || deco === 'alien') && Math.random() < dtR * 6) parts.push({ x: rndX(), y: sy + Math.random() * lh, vx: 0, vy: 0, life: 1.6, max: 1.6, col: deco === 'alien' ? '#fff0b0' : '#ffffff', g: 0, sz: 1, blink: true });
+    if ((deco === 'nebula' || deco === 'core') && Math.random() < dtR * 10) parts.push({ x: rndX(), y: sy + Math.random() * lh, vx: (Math.random() - 0.5) * 10, vy: -4 - Math.random() * 6, life: 4, max: 4, col: deco === 'core' ? '#c0f0ff' : (Math.random() < 0.5 ? '#ff9ae0' : '#c08aff'), g: 0, sz: 1, blink: true });
+    if ((deco === 'mantle' || deco === 'outercore') && Math.random() < dtR * 12) parts.push({ x: rndX(), y: sy + lh + 2, vx: (Math.random() - 0.5) * 8, vy: -18 - Math.random() * 22, life: 6, max: 6, col: deco === 'mantle' ? (Math.random() < 0.5 ? '#ff5a1a' : '#ffb040') : '#fff0a0', g: 0, sz: 1 });
+    if (deco === 'crust' || deco === 'crust2') { if (Math.random() < dtR * 3) parts.push({ x: rndX(), y: sy - 2, vx: 0, vy: 0, life: 2, max: 2, col: 'rgba(200,170,130,0.7)', g: 300, sz: 1 }); }
     if (deco === 'cave' && Math.random() < dtR * 2) parts.push({ x: rndX(), y: sy - 2, vx: 0, vy: 0, life: 2, max: 2, col: 'rgba(150,200,255,0.7)', g: 500, sz: 1 }); // 물방울
     for (const p of world.plats) drawPlat(p, sy, now);
+    drawSpaceObjs(sy, now);
     drawGoal(sy, now);
 
     // 조준
@@ -1341,7 +1509,7 @@
     teleport(zone, rowFromTop = 22) {
       const z = zone < 0 ? world.hell : world.zones[zone]; P = S.newPlayer(world);
       for (let r = Math.floor(z.y0 / T) + rowFromTop; r < world.rows; r++) { const [l, rr] = world.inner[r]; for (let c = l; c <= rr; c++) {
-        if (isSol(c, r) && tk(c, r - 1) === K.AIR && inInner(c, r - 1)) { P.x = c * T + 2; P.y = r * T - PS; camY = clampCam(P.y - lh * 0.55); return { c, r }; }
+        if (isSol(c, r) && isAirish(c, r - 1) && inInner(c, r - 1)) { P.x = c * T + 2; P.y = r * T - PS; camY = clampCam(P.y - lh * 0.55); return { c, r }; }
       } }
     },
     setPos(x, y) { P = S.newPlayer(world); P.x = x; P.y = y; camY = clampCam(P.y - lh * 0.55); },

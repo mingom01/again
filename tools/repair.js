@@ -7,7 +7,7 @@ if (!process.argv.includes('--force') && fs.readFileSync(path.join(__dirname, '.
 const tmp = path.join(require('os').tmpdir(), 'again_repair');
 fs.mkdirSync(tmp, { recursive: true });
 const LV = path.join(tmp, 'lv.js'), LED = path.join(tmp, 'led.json');
-const tame = [];
+const tame = fs.existsSync(path.join(__dirname, 'tame.json')) ? require('./tame.json') : [];
 let lastBest = null, same = 0;
 for (let it = 0; it < 30; it++) {
   execSync(`node "${__dirname}/genmap.js" ${seed}`, { env: { ...process.env, OUT: LV, LEDGES: LED, TAME: tame.join(',') } });

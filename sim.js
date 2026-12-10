@@ -6,11 +6,14 @@
     MAXFALL: 900, WALL_BOUNCE: 0.5, CEIL_BOUNCE: 0.15,
     ICE_FRIC: 140, ICE_KEEP: 0.85, PAD_V: 640, WIND: 480, UPDRAFT: 1500,
     SPIKE_V: 300, PLAT_SPEED: 42, PLAT_RANGE: 6, SLOPE_E: 0.15, DT: 1 / 120,
+    STAR_V: 470, STAR_R: 7, ORBIT_R: 26, ORBIT_W: 1.5, COMET_SPEED: 95, COMET_RANGE: 12,
+    ORB_R: 88, ORB_G: 1700, NEB_G: 0.4,
   };
   // 타일 코드
-  const AIR = 0, STONE = 1, ICE = 2, SP_U = 3, SP_D = 4, SP_L = 5, SP_R = 6, PAD = 7, WR = 8, WL = 9, UP = 10, GOAL = 11, SLL = 12, SLR = 13;
+  const AIR = 0, STONE = 1, ICE = 2, SP_U = 3, SP_D = 4, SP_L = 5, SP_R = 6, PAD = 7, WR = 8, WL = 9, UP = 10, GOAL = 11, SLL = 12, SLR = 13, NEB = 14;
   // ( : 왼쪽 벽 경사 (왼쪽 아래가 꽉 참, 오른쪽 위를 봄)   ) : 오른쪽 벽 경사
-  const CH = { '.': AIR, '#': STONE, '=': ICE, '^': SP_U, 'v': SP_D, '<': SP_L, '>': SP_R, 'B': PAD, 'r': WR, 'l': WL, 'u': UP, 'G': GOAL, 'M': AIR, '(': SLL, ')': SLR };
+  const CH = { '.': AIR, '#': STONE, '=': ICE, '^': SP_U, 'v': SP_D, '<': SP_L, '>': SP_R, 'B': PAD, 'r': WR, 'l': WL, 'u': UP, 'G': GOAL, 'M': AIR, '(': SLL, ')': SLR, '~': NEB, '*': AIR, '+': AIR, '@': AIR };
+  // * 도는 별 (닿으면 튕겨 나감)  + 혜성 (가로로 오가는 별)  @ 중력 구슬 (끌어당김)  ~ 성운 (중력 약함)
   const FLOOR_EXTRA = 2, HELL_FLOOR = 3;
 
   function buildWorld(L) {
@@ -41,7 +44,7 @@
     const rows = lines.length;
     const grid = new Uint8Array(rows * COLS);
     const inner = []; // 각 줄의 안쪽 [첫칸, 끝칸] (전체 격자 좌표)
-    const plats = [];
+    const plats = [], stars = [], orbs = [];
     let goal = null;
     for (let r = 0; r < rows; r++) {
       const s = '#' + lines[r] + '#';
@@ -52,6 +55,16 @@
         if (!(ch in CH)) throw new Error('bad char ' + ch);
         grid[r * COLS + c] = CH[ch];
         if (ch === 'G') goal = { x: c * T, y: r * T };
+      }
+      for (let c = 0; c < COLS; c++) {
+        const ch = s[c], cx = c * T + T / 2, cy = r * T + T / 2;
+        if (ch === '*') stars.push({ kind: 'orbit', cx, cy, ph: ((c * 7 + r * 13) % 16) / 16 * Math.PI * 2, dir: (c + r) % 2 ? 1 : -1, x: cx, y: cy });
+        else if (ch === '+') {
+          let lo = c - 1; while (lo > 0 && c - lo <= C.COMET_RANGE && !isSolidCode(CH[s[lo]])) lo--;
+          let hi = c + 1; while (hi < COLS - 1 && hi - c <= C.COMET_RANGE && !isSolidCode(CH[s[hi]])) hi++;
+          const x0 = (lo + 1) * T + T / 2, x1 = hi * T - T / 2;
+          stars.push({ kind: 'comet', x0, range: Math.max(0, x1 - x0), ph: cx - x0, cy, x: cx, y: cy });
+        } else if (ch === '@') orbs.push({ x: cx, y: cy });
       }
       for (let c = 0; c < COLS; c++) {
         if (s[c] !== 'M') continue;
@@ -66,7 +79,7 @@
     }
     const floorTop = floorRow * T;
     const start = { x: (inner[floorRow][0] + 3) * T + 2, y: floorTop - C.PS };
-    return { cols: COLS, rows, grid, plats, zones, hell, zoneOfRow, widthOfRow, inner, start, goal, floorRow, floorTop,
+    return { cols: COLS, rows, grid, plats, stars, orbs, zones, hell, zoneOfRow, widthOfRow, inner, start, goal, floorRow, floorTop,
       floorBottom: (floorRow + 1 + FLOOR_EXTRA) * T, W: COLS * T, H: rows * T };
   }
   function isSolidCode(k) { return k === STONE || k === ICE; }
@@ -86,6 +99,12 @@
     return p.x0 + s;
   }
 
+  function starPos(st, t) {
+    if (st.kind === 'orbit') { const a = st.ph + st.dir * C.ORBIT_W * t; return [st.cx + Math.cos(a) * C.ORBIT_R, st.cy + Math.sin(a) * C.ORBIT_R]; }
+    if (st.range <= 0) return [st.x0, st.cy];
+    const per = st.range * 2; let q = (st.ph + t * C.COMET_SPEED) % per; if (q > st.range) q = per - q;
+    return [st.x0 + q, st.cy];
+  }
   function solids(w, x, y, wd, ht, out) {
     out.length = 0;
     const c0 = Math.floor(x / T), c1 = Math.floor((x + wd - 0.001) / T);
@@ -159,7 +178,9 @@
   function step(w, P, t, ev) {
     const dt = C.DT, PS = C.PS;
     for (const p of w.plats) { const nx = platPos(p, t + dt); p.dx = nx - p.x; p.x = nx; }
+    if (w.stars) for (const st of w.stars) { const q = starPos(st, t + dt); st.x = q[0]; st.y = q[1]; }
     if (P.won) return;
+    if (P.starCd > 0) P.starCd -= dt;
     if (P.hurt > 0) P.hurt -= dt;
 
     if (P.grounded) {
@@ -190,7 +211,11 @@
       let ax = 0, ay = C.G;
       const cc = Math.floor((P.x + PS / 2) / T), cr = Math.floor((P.y + PS / 2) / T);
       const wk = tileAt(w, cc, cr);
-      if (wk === WR) ax = C.WIND; else if (wk === WL) ax = -C.WIND; else if (wk === UP) ay = C.G - C.UPDRAFT;
+      if (wk === WR) ax = C.WIND; else if (wk === WL) ax = -C.WIND; else if (wk === UP) ay = C.G - C.UPDRAFT; else if (wk === NEB) ay = C.G * C.NEB_G;
+      if (w.orbs) for (const o of w.orbs) {
+        const dx = o.x - (P.x + PS / 2), dy = o.y - (P.y + PS / 2), d = Math.hypot(dx, dy);
+        if (d < C.ORB_R && d > 3) { const f = C.ORB_G * (1 - d / C.ORB_R) / d; ax += dx * f; ay += dy * f; }
+      }
       P.vx += ax * dt; P.vy += ay * dt;
       if (P.vy > C.MAXFALL) P.vy = C.MAXFALL;
       if (P.vy < -900) P.vy = -900;
@@ -234,6 +259,19 @@
       if (P.y < 0) { P.y = 0; P.vy = Math.abs(P.vy) * 0.2; }
       if (P.y < P.peakY) P.peakY = P.y;
     }
+    // 별: 닿으면 별 반대쪽으로 튕겨 나간다
+    if (w.stars && !(P.starCd > 0)) for (const st of w.stars) {
+      const qx = Math.max(P.x, Math.min(st.x, P.x + PS)), qy = Math.max(P.y, Math.min(st.y, P.y + PS));
+      if ((qx - st.x) ** 2 + (qy - st.y) ** 2 > C.STAR_R * C.STAR_R) continue;
+      let dx = P.x + PS / 2 - st.x, dy = P.y + PS / 2 - st.y; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
+      if (dy > -0.25 && dy < 0.25 && P.grounded) dy = -0.5; // 서 있을 때 맞으면 살짝 띄움
+      const n = Math.hypot(dx, dy); dx /= n; dy /= n;
+      P.vx = dx * C.STAR_V; P.vy = dy * C.STAR_V;
+      if (P.grounded) P.launchY = P.y;
+      P.grounded = false; P.ground = null; P.airT = 0; P.starCd = 0.18;
+      ev.push({ t: 'star', x: P.x, y: P.y, sx: st.x, sy: st.y });
+      break;
+    }
     // 가시 & 골
     const c0 = Math.floor(P.x / T), c1 = Math.floor((P.x + PS - 0.01) / T);
     const r0 = Math.floor(P.y / T), r1 = Math.floor((P.y + PS - 0.01) / T);
@@ -271,7 +309,7 @@
     return [Math.max(l, Math.min(c0, cc - 2)), Math.min(r, Math.max(c1, cc + 2))];
   }
   function hellPlatRow(w) { return Math.floor(w.hell.y0 / T) + 2; }
-  const api = { holeRange, hellPlatRow, T, C, buildWorld, newPlayer, launch, step, platPos, tileAt, atRest, solids, zoneAt,
-    K: { AIR, STONE, ICE, SP_U, SP_D, SP_L, SP_R, PAD, WR, WL, UP, GOAL, SLL, SLR } };
+  const api = { starPos, holeRange, hellPlatRow, T, C, buildWorld, newPlayer, launch, step, platPos, tileAt, atRest, solids, zoneAt,
+    K: { AIR, STONE, ICE, SP_U, SP_D, SP_L, SP_R, PAD, WR, WL, UP, GOAL, SLL, SLR, NEB } };
   if (typeof module !== 'undefined') module.exports = api; else root.AgainSim = api;
 })(this);
