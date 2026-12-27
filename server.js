@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const PORT = process.env.PORT || 8310;
 const ROOT = __dirname;
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.json': 'application/json' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
 const PRIVATE = new Set(['/editor.html', '/editor.js', '/editor-worker.js', '/tools/solvecore.js']);
 const CHARS = new Set('.#=^v<>BMrlu()G~*+@');
 
